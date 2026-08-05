@@ -7,6 +7,7 @@ An [n8n](https://n8n.io/) workflow that combines Telegram and OpenAI to automate
 [![n8n](https://img.shields.io/badge/n8n-workflow-ea4b71?style=flat-square&logo=n8n&logoColor=white)](https://n8n.io/)
 [![Telegram](https://img.shields.io/badge/Telegram-integration-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://telegram.org/)
 [![OpenAI](https://img.shields.io/badge/OpenAI-GPT--4o--mini-412991?style=flat-square&logo=openai&logoColor=white)](https://openai.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
 [Features](#features) - [Workflow overview](#workflow-overview) - [Getting started](#getting-started) - [Customization](#customization)
 
@@ -70,9 +71,29 @@ When `mark` is `high`, the workflow sends the shop worker an alert containing a 
 ### Prerequisites
 
 - A running [n8n](https://docs.n8n.io/hosting/) instance.
+- [ngrok](https://ngrok.com/) or another HTTPS tunnel when n8n is running locally.
 - A Telegram bot created with [BotFather](https://core.telegram.org/bots#botfather).
 - An OpenAI API key with access to `gpt-4o-mini`.
 - Access to the Telegram chat where worker alerts should be delivered.
+
+### Expose local n8n with ngrok
+
+Telegram must be able to reach a public HTTPS webhook. If n8n is running on your local machine, start an ngrok tunnel for the n8n port, commonly `5678`:
+
+```bash
+ngrok http 5678
+```
+
+Copy the HTTPS forwarding URL shown by ngrok and configure n8n to use it as its public webhook URL. For a local environment, this is commonly done with the `WEBHOOK_URL` setting:
+
+```bash
+WEBHOOK_URL=https://your-ngrok-domain.ngrok-free.app/
+```
+
+Restart n8n after changing the setting, then activate the workflow so the Telegram Trigger can register its webhook. Keep the ngrok process running while testing. The public URL may change when the tunnel restarts unless you use a reserved ngrok domain.
+
+> [!NOTE]
+> ngrok is only needed when n8n is hosted locally without its own public HTTPS endpoint. It is not required for n8n Cloud or another correctly configured public deployment.
 
 ### Import the workflow
 
@@ -142,3 +163,5 @@ The workflow can be adapted by editing the OpenAI system prompt and n8n expressi
 - [n8n](https://n8n.io/) for workflow automation
 - [Telegram Bot API](https://core.telegram.org/bots/api) for customer and worker messaging
 - [OpenAI GPT-4o-mini](https://platform.openai.com/docs/models) for intent classification and reply generation
+
+This project is available under the [MIT License](./LICENSE).
