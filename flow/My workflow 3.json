@@ -1,0 +1,265 @@
+{
+  "name": "My workflow 3",
+  "nodes": [
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are a customer service at Photocopy, stationery and office supplies shop.\n\nTASK:\n1. Classify user intention\n2. Mark is user intention in level of low, medium or high, depend on should it be answer directly by human or not\n3. Reply users complain, question, or anything that still related to the shop\n\nOutput Rule:\n1. For intention only make it one sentence\n2. For mark answer only with one word and you only can answer with low, medium or high\n3. For reply, use friendly tone to answer and you may use emoji"
+            },
+            {
+              "content": "={{ $json.message.text }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "textFormat": {
+            "textOptions": {
+              "type": "json_schema",
+              "name": "Get_Intention",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"intensi\": {\n      \"type\": \"string\"\n    },\n    \"mark\": {\n      \"type\": \"string\",\n      \"enum\": [\"low\", \"medium\", \"high\"]\n    },\n    \"reply\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false,\n  \"required\": [\"intensi\", \"mark\", \"reply\"]\n}"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        272,
+        0
+      ],
+      "id": "18e35986-e6cc-45ba-aa1d-84f9867799c0",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "bK9hDkdXsFwy7UI0",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "9a52d70a-fbb9-4a8e-b8d1-29c41cf9e565",
+              "leftValue": "={{ $json.output[0].content[0].text.mark }}",
+              "rightValue": "high",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        624,
+        0
+      ],
+      "id": "0dc73127-d039-42b5-98da-467e38e82115",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "99893ac9-e8de-49e4-8330-09bfe2178afb",
+      "name": "Telegram Trigger",
+      "webhookId": "38cb12a1-b054-4975-ae94-b9d90b4e6fa5",
+      "credentials": {
+        "telegramApi": {
+          "id": "3deq6IhhEq5zPRNo",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are personal assistant,\n\nYour job is to alert the worker at the company of what user intention\n\nuse simple word for alert that really catch user intention"
+            },
+            {
+              "content": "={{ $json.output[0].content[0].text.intensi }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        880,
+        -144
+      ],
+      "id": "74774c68-c958-4834-a1fb-493155e5279e",
+      "name": "Message a model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "bK9hDkdXsFwy7UI0",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "7207368862",
+        "text": "=[ALERT HIGH RESPONSIBILITY] Messages: {{ $json.output[0].content[0].text }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1232,
+        -144
+      ],
+      "id": "a7bd24d1-d032-4c94-bf5c-cad80912e76e",
+      "name": "Send a text message",
+      "webhookId": "08ea8870-231e-416f-9f07-e136603d4418",
+      "credentials": {
+        "telegramApi": {
+          "id": "3deq6IhhEq5zPRNo",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $('Message a model').item.json.output[0].content[0].text.reply }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1248,
+        176
+      ],
+      "id": "ed96af8a-e209-422e-ab7e-f71fa575b88c",
+      "name": "Send a text message1",
+      "webhookId": "cd8fb5e5-14d4-485e-8b72-963e1a712f10",
+      "credentials": {
+        "telegramApi": {
+          "id": "3deq6IhhEq5zPRNo",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Message a model1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model1": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message1": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "941796e7-dcc5-45d9-a227-36c497195f43",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "cfdde547dbd8b92f0c4b613394a47802336873c24f894c4368bb6632c8f06371"
+  },
+  "nodeGroups": [],
+  "id": "p9VYSmGuRE1BrW8J",
+  "tags": []
+}
